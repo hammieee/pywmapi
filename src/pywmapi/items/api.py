@@ -1,5 +1,4 @@
 from typing import List, Tuple
-from warnings import warn
 
 import requests
 
@@ -57,9 +56,6 @@ def get_item(url_name: str, platform: Platform = Platform.pc) -> Tuple[ItemFull,
 
 def get_orders(*args, **kwargs):
     """The same as `orders.get_orders`"""
-    warn(
-        "`get_orders` is moved to package `orders` in v1.1. This function would be deprecated in the future."
-    )
     from ..orders.api import get_orders
 
     return get_orders(*args, **kwargs)

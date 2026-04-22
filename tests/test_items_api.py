@@ -1,3 +1,5 @@
+import warnings
+
 from pywmapi.common import *
 from pywmapi.items import *
 
@@ -32,3 +34,12 @@ def test_get_item_tuple_indexing_compat():
     item = get_item("flow")
     assert item[0].en.item_name == "Flow"
     assert isinstance(item[1], list)
+
+
+def test_items_get_orders_emits_no_warning():
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        orders = get_orders("flow")
+    assert caught == []
+    assert isinstance(orders, list)
+    assert len(orders) > 0
