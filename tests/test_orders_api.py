@@ -15,6 +15,26 @@ def test_get_orders():
     assert len(result2) > 0
 
 
+def test_get_orders_flow_fields():
+    orders = get_orders("flow")
+    assert isinstance(orders, list)
+    assert len(orders) > 0
+
+    for order in orders[:10]:
+        assert order.user is not None
+        assert order.user.status is not None
+        assert order.user.status.name in ("ingame", "online", "offline")
+        assert order.order_type is not None
+        assert order.order_type.name in ("sell", "buy")
+        assert isinstance(order.user.ingame_name, str)
+        assert order.user.ingame_name != ""
+        assert order.user.ingameName == order.user.ingame_name
+        assert order.user.lastSeen == order.user.last_seen
+        assert isinstance(order.platinum, int)
+
+    assert any(o.mod_rank is not None for o in orders)
+
+
 @pytest.mark.skip("No third-party support for sign-in in API")
 def test_get_current_orders():
     d = get_test_signin_dict()

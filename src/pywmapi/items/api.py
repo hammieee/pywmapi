@@ -41,13 +41,18 @@ def get_item(url_name: str, platform: Platform = Platform.pc) -> Tuple[ItemFull,
     Returns:
         Tuple[ItemFull, List[ItemFull]]: the first is the target item; the second is the whole set of items containing the target item
     """
-    res = requests.get(
-        API_BASE_URL + f"/items/{url_name}",
-        headers={"Platform": platform.value},
-    )
+    headers = {"Platform": platform.value}
+    res = requests.get(API_BASE_URL + f"/item/{url_name}", headers=headers)
     check_wm_response(res)
-    item_json = res.json()["data"]
-    return ItemFull.from_dict(item_json)
+    target_item = ItemFull.from_dict(res.json()["data"])
+
+    set_res = requests.get(API_BASE_URL + f"/item/{url_name}/set", headers=headers)
+    check_wm_response(set_res)
+    set_items = (set_res.json().get("data") or {}).get("items") or []
+    items_in_set = [ItemFull.from_dict(x) for x in set_items]
+    if not items_in_set:
+        items_in_set = [target_item]
+    return target_item, items_in_set
 
 
 def get_orders(*args, **kwargs):

@@ -17,6 +17,6 @@ class LangInItem(ModelBase):
         link: Optional[str]
 
     item_name: str
-    description: str
-    wiki_link: Optional[str]
-    drop: List[Drop]
+    description: Optional[str] = None
+    wiki_link: Optional[str] = None
+    drop: Optional[List[Drop]] = None

@@ -62,8 +62,6 @@ class OrderCommon(ModelBase):
 
 @define(kw_only=True)
 class OrderRow(OrderCommon):
-    user: UserShort
-
     @define
     class UserShort:
         class Status(Enum):
@@ -75,32 +73,66 @@ class OrderRow(OrderCommon):
         status: Status
         locale: str
         reputation: int
-        lastSeen: datetime
-        ingameName: Optional[str] = None
+        last_seen: Optional[datetime] = None
+        ingame_name: Optional[str] = None
         """In-game name. Only get this field when `verification=True`."""
         avatar: Optional[str] = None
 
+        @property
+        def lastSeen(self) -> Optional[datetime]:
+            return self.last_seen
+
+        @property
+        def ingameName(self) -> Optional[str]:
+            return self.ingame_name
+
+    user: UserShort
+
+    @property
+    def order_type(self) -> Optional[OrderType]:
+        return self.type
+
     @classmethod
     def from_dict(cls, data: dict) -> "OrderRow":
+        user_data = data.get("user") or {}
+        status_val = user_data.get("status")
+        last_seen_val = user_data.get("lastSeen")
+        created_at_val = data.get("createdAt")
+        updated_at_val = data.get("updatedAt")
+        type_val = data.get("type")
         return cls(
             id=data.get("id"),
             platinum=data.get("platinum"),
             quantity=data.get("quantity"),
-            type=data.get("type"),
+            type=OrderType(type_val) if type_val else None,
             visible=data.get("visible"),
+            perTrade=data.get("perTrade"),
+            itemId=data.get("itemId"),
+            mod_rank=data.get("rank"),
+            createdAt=(
+                datetime.fromisoformat(created_at_val.replace("Z", "+00:00"))
+                if created_at_val
+                else None
+            ),
+            updatedAt=(
+                datetime.fromisoformat(updated_at_val.replace("Z", "+00:00"))
+                if updated_at_val
+                else None
+            ),
             user=cls.UserShort(
-                data.get("user"),
-                status=ProfileStatus(data.get("status")) if data.get("status") else None,
-                locale=data.get("locale"),
-                lastSeen=(
-                    datetime.fromisoformat(data.get("lastSeen").replace("Z", "+00:00"))
-                    if data.get("lastSeen")
+                id=user_data.get("id"),
+                status=cls.UserShort.Status(status_val) if status_val else None,
+                locale=user_data.get("locale"),
+                reputation=user_data.get("reputation"),
+                last_seen=(
+                    datetime.fromisoformat(last_seen_val.replace("Z", "+00:00"))
+                    if last_seen_val
                     else None
                 ),
-                reputation=data.get("reputation"),
-                avatar=data.get("avatar"),
+                ingame_name=user_data.get("ingameName"),
+                avatar=user_data.get("avatar"),
             ),
-            ingameName=data.get("ingameName"),
+            ingameName=user_data.get("ingameName"),
         )
 
 

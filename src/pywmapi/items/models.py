@@ -78,14 +78,26 @@ class ItemFull(ModelBase):
 
     @classmethod
     def from_dict(cls, data: dict) -> "ItemShort":
+        i18n = data.get("i18n") or {}
+        en_data = i18n.get("en") or {}
+        en = (
+            LangInItem(
+                item_name=en_data.get("name"),
+                description=en_data.get("description"),
+                wiki_link=en_data.get("wikiLink"),
+                drop=None,
+            )
+            if en_data
+            else None
+        )
         return cls(
             id=data.get("id"),
             slug=data.get("slug"),
-            icon=data["i18n"]["en"].get("icon"),
-            thumb=data["i18n"]["en"].get("thumb"),
+            icon=en_data.get("icon"),
+            thumb=en_data.get("thumb"),
             tags=data.get("tags"),
             trading_tax=data.get("tradingTax"),
-            sub_icon=data["i18n"]["en"].get("subIcon"),
+            sub_icon=en_data.get("subIcon"),
             quantity_for_set=data.get("quantityInSet"),
             mod_max_rank=data.get("maxRank"),
             subtypes=data.get("subtypes"),
@@ -96,4 +108,5 @@ class ItemFull(ModelBase):
             set_root=data.get("setRoot"),
             mastery_level=data.get("reqMasteryRank"),
             rarity=cls.Rarity(data["rarity"]) if "rarity" in data else None,
+            en=en,
         )
